@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ParfumsManager.Api/ParfumsManager.Api.csproj" />
+  <Project Path="ParfumsManager.Application/ParfumsManager.Application.csproj" />
+  <Project Path="ParfumsManager.Domain/ParfumsManager.Domain.csproj" />
+  <Project Path="ParfumsManager.Infrastructure/ParfumsManager.Infrastructure.csproj" />
+</Solution>
