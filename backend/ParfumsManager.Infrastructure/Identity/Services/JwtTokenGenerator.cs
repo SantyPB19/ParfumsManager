@@ -10,7 +10,7 @@ namespace ParfumsManager.Infrastructure.Identity.Services;
 
 public sealed class JwtTokenGenerator : IJwtTokenGenerator
 {
-    private const int DuracionMinutos = 30;
+    private const int DuracionMinutos = 60;
 
     private readonly IConfiguration _configuration;
 

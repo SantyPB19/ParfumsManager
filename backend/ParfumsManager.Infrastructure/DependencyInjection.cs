@@ -1,8 +1,9 @@
-
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ParfumsManager.Application.Abstractions.Authentication;
 using ParfumsManager.Application.Abstractions.Persistence;
+using ParfumsManager.Application.Abstractions.Persistence.Inventario;
+using ParfumsManager.Application.Abstractions.Persistence.BotellasAbiertas;
 using ParfumsManager.Infrastructure.Data;
 using ParfumsManager.Infrastructure.Identity.Services;
 using ParfumsManager.Infrastructure.Persistence;
@@ -24,9 +25,22 @@ public static class DependencyInjection
         // Repositorios.
         services.AddScoped<IPerfumeriaRepository, PerfumeriaRepository>();
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
         services.AddScoped<
             IInvitacionPerfumeriaRepository,
             InvitacionPerfumeriaRepository>();
+
+        services.AddScoped<IProductoRepository, ProductoRepository>();
+        services.AddScoped<IInventarioRepository, InventarioRepository>();
+
+        services.AddScoped<
+            IBotellaAbiertaRepository,
+            BotellaAbiertaRepository>();
+
+        services.AddScoped<IVentaRepository, VentaRepository>();
+
+        // Pedidos.
+        services.AddScoped<IPedidoRepository, PedidoRepository>();
 
         // Transacciones.
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -34,9 +48,6 @@ public static class DependencyInjection
         // Autenticación e identidad.
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
-
-        services.AddScoped<IProductoRepository, ProductoRepository>();
-
 
         return services;
     }

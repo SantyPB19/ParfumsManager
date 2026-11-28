@@ -152,6 +152,197 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                     b.ToTable("usuarios_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.AjusteBotellaAbierta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BotellaAbiertaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("botella_abierta_id");
+
+                    b.Property<decimal>("DiferenciaMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("diferencia_ml");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<decimal>("VolumenAnteriorMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_anterior_ml");
+
+                    b.Property<decimal>("VolumenResultanteMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_resultante_ml");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("BotellaAbiertaId", "Fecha");
+
+                    b.ToTable("ajustes_botellas_abiertas", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ajustes_botellas_abiertas_volumenes", "volumen_anterior_ml >= 0 AND volumen_resultante_ml >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.BotellaAbierta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTimeOffset?>("FechaAgotamiento")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_agotamiento");
+
+                    b.Property<DateTimeOffset>("FechaApertura")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_apertura");
+
+                    b.Property<DateTimeOffset?>("FechaCierre")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_cierre");
+
+                    b.Property<string>("MotivoCierre")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo_cierre");
+
+                    b.Property<Guid>("PerfumeriaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("perfumeria_id");
+
+                    b.Property<Guid>("PresentacionOrigenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("presentacion_origen_id");
+
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("producto_id");
+
+                    b.Property<Guid>("UsuarioAperturaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_apertura_id");
+
+                    b.Property<decimal>("VolumenDisponibleMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_disponible_ml");
+
+                    b.Property<decimal>("VolumenInicialMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_inicial_ml");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PresentacionOrigenId");
+
+                    b.HasIndex("PerfumeriaId", "Estado", "VolumenDisponibleMl");
+
+                    b.HasIndex("PerfumeriaId", "ProductoId", "Estado");
+
+                    b.ToTable("botellas_abiertas", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_botellas_abiertas_volumen_disponible", "volumen_disponible_ml >= 0 AND volumen_disponible_ml <= volumen_inicial_ml");
+
+                            t.HasCheckConstraint("ck_botellas_abiertas_volumen_inicial", "volumen_inicial_ml > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.InventarioDecant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<Guid>("PresentacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("presentacion_id");
+
+                    b.Property<int>("UnidadesDisponibles")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_disponibles");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PresentacionId")
+                        .IsUnique();
+
+                    b.ToTable("inventarios_decants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_inventarios_decants_unidades", "unidades_disponibles >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.InventarioProducto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<Guid>("PresentacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("presentacion_id");
+
+                    b.Property<int>("UnidadesDisponibles")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_disponibles");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PresentacionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_inventarios_productos_presentacion");
+
+                    b.ToTable("inventarios_productos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_inventarios_productos_unidades_no_negativas", "\"unidades_disponibles\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("ParfumsManager.Domain.Entities.InvitacionPerfumeria", b =>
                 {
                     b.Property<Guid>("Id")
@@ -235,6 +426,451 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                         .HasDatabaseName("ix_invitaciones_perfumeria_estado");
 
                     b.ToTable("invitaciones_perfumeria", (string)null);
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.MovimientoInventario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("integer")
+                        .HasColumnName("cantidad");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<Guid>("InventarioProductoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inventario_producto_id");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tipo");
+
+                    b.Property<int>("UnidadesAnteriores")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_anteriores");
+
+                    b.Property<int>("UnidadesResultantes")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_resultantes");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId")
+                        .HasDatabaseName("ix_movimientos_inventario_usuario");
+
+                    b.HasIndex("InventarioProductoId", "Fecha")
+                        .HasDatabaseName("ix_movimientos_inventario_inventario_fecha");
+
+                    b.ToTable("movimientos_inventario", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_movimientos_inventario_cantidad_positiva", "\"cantidad\" > 0");
+
+                            t.HasCheckConstraint("ck_movimientos_inventario_existencias_no_negativas", "\"unidades_anteriores\" >= 0 AND \"unidades_resultantes\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.MovimientoInventarioDecant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("integer")
+                        .HasColumnName("cantidad");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<Guid>("InventarioDecantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inventario_decant_id");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo");
+
+                    b.Property<Guid?>("PreparacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("preparacion_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tipo");
+
+                    b.Property<int>("UnidadesAnteriores")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_anteriores");
+
+                    b.Property<int>("UnidadesResultantes")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_resultantes");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PreparacionId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("InventarioDecantId", "Fecha");
+
+                    b.ToTable("movimientos_inventario_decants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_movimientos_inventario_decants_cantidad", "cantidad > 0");
+
+                            t.HasCheckConstraint("ck_movimientos_inventario_decants_existencias", "unidades_anteriores >= 0 AND unidades_resultantes >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.Pedido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ClienteCorreo")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("cliente_correo");
+
+                    b.Property<string>("ClienteNombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("cliente_nombre");
+
+                    b.Property<string>("ClienteTelefono")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("cliente_telefono");
+
+                    b.Property<Guid?>("ClienteUsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cliente_usuario_id");
+
+                    b.Property<decimal>("CostoDomicilio")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("costo_domicilio");
+
+                    b.Property<decimal>("DescuentoTotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("descuento_total");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("estado");
+
+                    b.Property<string>("EstadoPago")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("estado_pago");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTimeOffset?>("FechaCancelacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_cancelacion");
+
+                    b.Property<DateTimeOffset?>("FechaConfirmacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_confirmacion");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTimeOffset?>("FechaEntrega")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_entrega");
+
+                    b.Property<DateTimeOffset?>("FechaRecogida")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_recogida");
+
+                    b.Property<string>("MetodoPago")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("metodo_pago");
+
+                    b.Property<string>("MotivoCancelacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo_cancelacion");
+
+                    b.Property<string>("NumeroPedido")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("numero_pedido");
+
+                    b.Property<Guid>("PerfumeriaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("perfumeria_id");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("total");
+
+                    b.Property<Guid>("UsuarioCreadorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_creador_id");
+
+                    b.Property<Guid?>("VentaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venta_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClienteUsuarioId")
+                        .HasDatabaseName("ix_pedidos_cliente_usuario");
+
+                    b.HasIndex("UsuarioCreadorId");
+
+                    b.HasIndex("VentaId")
+                        .IsUnique();
+
+                    b.HasIndex("PerfumeriaId", "FechaCreacion")
+                        .HasDatabaseName("ix_pedidos_perfumeria_fecha");
+
+                    b.HasIndex("PerfumeriaId", "NumeroPedido")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pedidos_perfumeria_numero");
+
+                    b.HasIndex("PerfumeriaId", "Estado", "FechaCreacion")
+                        .HasDatabaseName("ix_pedidos_perfumeria_estado_fecha");
+
+                    b.ToTable("pedidos", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pedidos_descuento_valido", "descuento_total >= 0 AND descuento_total <= subtotal");
+
+                            t.HasCheckConstraint("ck_pedidos_domicilio_no_negativo", "costo_domicilio >= 0");
+
+                            t.HasCheckConstraint("ck_pedidos_subtotal_no_negativo", "subtotal >= 0");
+
+                            t.HasCheckConstraint("ck_pedidos_total_no_negativo", "total >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PedidoDetalle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("integer")
+                        .HasColumnName("cantidad");
+
+                    b.Property<string>("Concentracion")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("concentracion");
+
+                    b.Property<decimal>("DescuentoUnitario")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("descuento_unitario");
+
+                    b.Property<string>("Marca")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("marca");
+
+                    b.Property<string>("NombreProducto")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)")
+                        .HasColumnName("nombre_producto");
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pedido_id");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("precio_unitario");
+
+                    b.Property<Guid>("PresentacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("presentacion_id");
+
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("producto_id");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<string>("TipoPerfume")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tipo_perfume");
+
+                    b.Property<string>("TipoPresentacion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tipo_presentacion");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("total");
+
+                    b.Property<decimal>("VolumenMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_ml");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoId")
+                        .HasDatabaseName("ix_pedidos_detalles_pedido");
+
+                    b.HasIndex("PresentacionId")
+                        .HasDatabaseName("ix_pedidos_detalles_presentacion");
+
+                    b.HasIndex("ProductoId")
+                        .HasDatabaseName("ix_pedidos_detalles_producto");
+
+                    b.ToTable("pedidos_detalles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pedidos_detalles_cantidad_positiva", "cantidad > 0");
+
+                            t.HasCheckConstraint("ck_pedidos_detalles_descuento_valido", "descuento_unitario >= 0 AND descuento_unitario <= precio_unitario");
+
+                            t.HasCheckConstraint("ck_pedidos_detalles_precio_no_negativo", "precio_unitario >= 0");
+
+                            t.HasCheckConstraint("ck_pedidos_detalles_totales_no_negativos", "subtotal >= 0 AND total >= 0");
+
+                            t.HasCheckConstraint("ck_pedidos_detalles_volumen_positivo", "volumen_ml > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PedidoEntrega", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Barrio")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("barrio");
+
+                    b.Property<string>("Ciudad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ciudad");
+
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("direccion");
+
+                    b.Property<Guid?>("DomiciliarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("domiciliario_id");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTimeOffset?>("FechaActualizacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_actualizacion");
+
+                    b.Property<DateTimeOffset?>("FechaAsignacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_asignacion");
+
+                    b.Property<DateTimeOffset>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTimeOffset?>("FechaEntrega")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_entrega");
+
+                    b.Property<DateTimeOffset?>("FechaRecogida")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_recogida");
+
+                    b.Property<string>("Indicaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("indicaciones");
+
+                    b.Property<Guid>("PedidoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pedido_id");
+
+                    b.Property<string>("UltimaNovedad")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ultima_novedad");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pedidos_entregas_pedido");
+
+                    b.HasIndex("DomiciliarioId", "Estado")
+                        .HasDatabaseName("ix_pedidos_entregas_domiciliario_estado");
+
+                    b.ToTable("pedidos_entregas", (string)null);
                 });
 
             modelBuilder.Entity("ParfumsManager.Domain.Entities.Perfumeria", b =>
@@ -352,6 +988,58 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PreparacionDecant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BotellaAbiertaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("botella_abierta_id");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<Guid>("InventarioDecantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inventario_decant_id");
+
+                    b.Property<int>("UnidadesPreparadas")
+                        .HasColumnType("integer")
+                        .HasColumnName("unidades_preparadas");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<decimal>("VolumenPorUnidadMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_por_unidad_ml");
+
+                    b.Property<decimal>("VolumenTotalConsumidoMl")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("volumen_total_consumido_ml");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("BotellaAbiertaId", "Fecha");
+
+                    b.HasIndex("InventarioDecantId", "Fecha");
+
+                    b.ToTable("preparaciones_decants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_preparaciones_decants_unidades", "unidades_preparadas > 0");
+
+                            t.HasCheckConstraint("ck_preparaciones_decants_volumen", "volumen_por_unidad_ml > 0 AND volumen_total_consumido_ml > 0");
+                        });
+                });
+
             modelBuilder.Entity("ParfumsManager.Domain.Entities.Producto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -393,11 +1081,23 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("marca");
 
+                    b.Property<string>("MarcaNormalizada")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("marca_normalizada")
+                        .HasComputedColumnSql("lower(trim(marca))", true);
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(180)
                         .HasColumnType("character varying(180)")
                         .HasColumnName("nombre");
+
+                    b.Property<string>("NombreNormalizado")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("nombre_normalizado")
+                        .HasComputedColumnSql("lower(trim(nombre))", true);
 
                     b.Property<Guid>("PerfumeriaId")
                         .HasColumnType("uuid")
@@ -413,6 +1113,10 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
 
                     b.HasIndex("PerfumeriaId", "Nombre")
                         .HasDatabaseName("ix_productos_perfumeria_nombre");
+
+                    b.HasIndex("PerfumeriaId", "MarcaNormalizada", "NombreNormalizado")
+                        .IsUnique()
+                        .HasDatabaseName("ux_productos_perfumeria_marca_nombre_normalizado");
 
                     b.HasIndex("PerfumeriaId", "Tipo", "Activo")
                         .HasDatabaseName("ix_productos_perfumeria_tipo_activo");
@@ -455,7 +1159,6 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
             modelBuilder.Entity("ParfumsManager.Domain.Entities.ProductoPresentacion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -493,19 +1196,170 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductoId")
-                        .HasDatabaseName("ix_productos_presentaciones_producto");
+                    b.HasIndex("ProductoId");
 
                     b.HasIndex("ProductoId", "Tipo", "VolumenMl")
                         .IsUnique()
-                        .HasDatabaseName("ux_productos_presentaciones_producto_tipo_volumen")
-                        .HasFilter("\"activa\" = TRUE");
+                        .HasFilter("activa = TRUE");
 
                     b.ToTable("productos_presentaciones", null, t =>
                         {
-                            t.HasCheckConstraint("ck_productos_presentaciones_precio_no_negativo", "\"precio_venta\" >= 0");
+                            t.HasCheckConstraint("ck_productos_presentaciones_precio", "precio_venta >= 0");
 
-                            t.HasCheckConstraint("ck_productos_presentaciones_volumen_positivo", "\"volumen_ml\" > 0");
+                            t.HasCheckConstraint("ck_productos_presentaciones_volumen", "volumen_ml > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.Venta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("DescuentoTotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("descuento_total");
+
+                    b.Property<DateTimeOffset>("FechaVenta")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_venta");
+
+                    b.Property<Guid>("PerfumeriaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("perfumeria_id");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("total");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PerfumeriaId", "FechaVenta")
+                        .HasDatabaseName("ix_ventas_perfumeria_fecha");
+
+                    b.HasIndex("PerfumeriaId", "UsuarioId", "FechaVenta")
+                        .HasDatabaseName("ix_ventas_perfumeria_usuario_fecha");
+
+                    b.ToTable("ventas", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ventas_descuento_no_negativo", "descuento_total >= 0");
+
+                            t.HasCheckConstraint("ck_ventas_subtotal_no_negativo", "subtotal >= 0");
+
+                            t.HasCheckConstraint("ck_ventas_total_no_negativo", "total >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.VentaDetalle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("integer")
+                        .HasColumnName("cantidad");
+
+                    b.Property<string>("Concentracion")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("concentracion");
+
+                    b.Property<decimal>("DescuentoUnitario")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("descuento_unitario");
+
+                    b.Property<string>("Marca")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("marca");
+
+                    b.Property<string>("NombreProducto")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)")
+                        .HasColumnName("nombre_producto");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("precio_unitario");
+
+                    b.Property<Guid>("PresentacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("presentacion_id");
+
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("producto_id");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<string>("TipoPerfume")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tipo_perfume");
+
+                    b.Property<string>("TipoPresentacion")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tipo_presentacion");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("total");
+
+                    b.Property<Guid>("VentaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venta_id");
+
+                    b.Property<decimal>("VolumenMl")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("volumen_ml");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PresentacionId")
+                        .HasDatabaseName("ix_ventas_detalles_presentacion");
+
+                    b.HasIndex("ProductoId")
+                        .HasDatabaseName("ix_ventas_detalles_producto");
+
+                    b.HasIndex("VentaId")
+                        .HasDatabaseName("ix_ventas_detalles_venta");
+
+                    b.ToTable("ventas_detalles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ventas_detalles_cantidad_positiva", "cantidad > 0");
+
+                            t.HasCheckConstraint("ck_ventas_detalles_descuento_valido", "descuento_unitario >= 0 AND descuento_unitario <= precio_unitario");
+
+                            t.HasCheckConstraint("ck_ventas_detalles_precio_no_negativo", "precio_unitario >= 0");
+
+                            t.HasCheckConstraint("ck_ventas_detalles_totales_no_negativos", "subtotal >= 0 AND total >= 0");
+
+                            t.HasCheckConstraint("ck_ventas_detalles_volumen_positivo", "volumen_ml > 0");
                         });
                 });
 
@@ -643,6 +1497,50 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.AjusteBotellaAbierta", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.BotellaAbierta", "BotellaAbierta")
+                        .WithMany("Ajustes")
+                        .HasForeignKey("BotellaAbiertaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BotellaAbierta");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.BotellaAbierta", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.ProductoPresentacion", "PresentacionOrigen")
+                        .WithMany()
+                        .HasForeignKey("PresentacionOrigenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PresentacionOrigen");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.InventarioDecant", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.ProductoPresentacion", "Presentacion")
+                        .WithOne("InventarioDecant")
+                        .HasForeignKey("ParfumsManager.Domain.Entities.InventarioDecant", "PresentacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Presentacion");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.InventarioProducto", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.ProductoPresentacion", "Presentacion")
+                        .WithOne("Inventario")
+                        .HasForeignKey("ParfumsManager.Domain.Entities.InventarioProducto", "PresentacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Presentacion");
+                });
+
             modelBuilder.Entity("ParfumsManager.Domain.Entities.InvitacionPerfumeria", b =>
                 {
                     b.HasOne("ParfumsManager.Domain.Entities.Perfumeria", null)
@@ -663,6 +1561,101 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.MovimientoInventario", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.InventarioProducto", "InventarioProducto")
+                        .WithMany("Movimientos")
+                        .HasForeignKey("InventarioProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InventarioProducto");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.MovimientoInventarioDecant", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.InventarioDecant", "InventarioDecant")
+                        .WithMany("Movimientos")
+                        .HasForeignKey("InventarioDecantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.PreparacionDecant", "Preparacion")
+                        .WithMany("MovimientosInventario")
+                        .HasForeignKey("PreparacionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("InventarioDecant");
+
+                    b.Navigation("Preparacion");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.Pedido", b =>
+                {
+                    b.HasOne("ParfumsManager.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ClienteUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ParfumsManager.Domain.Entities.Perfumeria", "Perfumeria")
+                        .WithMany()
+                        .HasForeignKey("PerfumeriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioCreadorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.Venta", null)
+                        .WithOne()
+                        .HasForeignKey("ParfumsManager.Domain.Entities.Pedido", "VentaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Perfumeria");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PedidoDetalle", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.Pedido", "Pedido")
+                        .WithMany("Detalles")
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.ProductoPresentacion", null)
+                        .WithMany()
+                        .HasForeignKey("PresentacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.Producto", null)
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Pedido");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PedidoEntrega", b =>
+                {
+                    b.HasOne("ParfumsManager.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("DomiciliarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ParfumsManager.Domain.Entities.Pedido", "Pedido")
+                        .WithOne("Entrega")
+                        .HasForeignKey("ParfumsManager.Domain.Entities.PedidoEntrega", "PedidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pedido");
+                });
+
             modelBuilder.Entity("ParfumsManager.Domain.Entities.PerfumeriaUsuario", b =>
                 {
                     b.HasOne("ParfumsManager.Domain.Entities.Perfumeria", "Perfumeria")
@@ -678,6 +1671,25 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Perfumeria");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PreparacionDecant", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.BotellaAbierta", "BotellaAbierta")
+                        .WithMany("Preparaciones")
+                        .HasForeignKey("BotellaAbiertaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.InventarioDecant", "InventarioDecant")
+                        .WithMany("Preparaciones")
+                        .HasForeignKey("InventarioDecantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BotellaAbierta");
+
+                    b.Navigation("InventarioDecant");
                 });
 
             modelBuilder.Entity("ParfumsManager.Domain.Entities.Producto", b =>
@@ -713,6 +1725,71 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.Venta", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.Perfumeria", "Perfumeria")
+                        .WithMany()
+                        .HasForeignKey("PerfumeriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Perfumeria");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.VentaDetalle", b =>
+                {
+                    b.HasOne("ParfumsManager.Domain.Entities.ProductoPresentacion", "Presentacion")
+                        .WithMany()
+                        .HasForeignKey("PresentacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ParfumsManager.Domain.Entities.Venta", "Venta")
+                        .WithMany("Detalles")
+                        .HasForeignKey("VentaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Presentacion");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.BotellaAbierta", b =>
+                {
+                    b.Navigation("Ajustes");
+
+                    b.Navigation("Preparaciones");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.InventarioDecant", b =>
+                {
+                    b.Navigation("Movimientos");
+
+                    b.Navigation("Preparaciones");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.InventarioProducto", b =>
+                {
+                    b.Navigation("Movimientos");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.Pedido", b =>
+                {
+                    b.Navigation("Detalles");
+
+                    b.Navigation("Entrega")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ParfumsManager.Domain.Entities.Perfumeria", b =>
                 {
                     b.Navigation("Productos");
@@ -720,11 +1797,28 @@ namespace ParfumsManager.Infrastructure.Data.Migrations
                     b.Navigation("Usuarios");
                 });
 
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.PreparacionDecant", b =>
+                {
+                    b.Navigation("MovimientosInventario");
+                });
+
             modelBuilder.Entity("ParfumsManager.Domain.Entities.Producto", b =>
                 {
                     b.Navigation("NotasOlfativas");
 
                     b.Navigation("Presentaciones");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.ProductoPresentacion", b =>
+                {
+                    b.Navigation("Inventario");
+
+                    b.Navigation("InventarioDecant");
+                });
+
+            modelBuilder.Entity("ParfumsManager.Domain.Entities.Venta", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("ParfumsManager.Infrastructure.Identity.ApplicationUser", b =>

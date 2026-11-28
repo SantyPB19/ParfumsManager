@@ -97,8 +97,14 @@ public sealed class AuthController : ControllerBase
             cancellationToken);
 
         if (perfil is null)
-            return NotFound(new { mensaje = "Usuario no encontrado." });
+        {
+            return NotFound(new
+            {
+                mensaje = "Usuario no encontrado."
+            });
+        }
 
         return Ok(perfil);
     }
 }
+

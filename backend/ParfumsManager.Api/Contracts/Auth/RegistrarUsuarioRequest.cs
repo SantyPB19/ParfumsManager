@@ -1,9 +1,8 @@
-
 using System.ComponentModel.DataAnnotations;
 
 namespace ParfumsManager.Api.Contracts.Auth;
 
-public record RegistrarUsuarioRequest(
+public sealed record RegistrarUsuarioRequest(
     [param: Required]
     [param: StringLength(160, MinimumLength = 2)]
     string NombreCompleto,

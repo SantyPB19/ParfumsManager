@@ -19,7 +19,10 @@ public sealed class ObtenerPerfilHandler
         ArgumentNullException.ThrowIfNull(query);
 
         if (query.UsuarioId == Guid.Empty)
-            throw new ArgumentException("El identificador del usuario no es válido.");
+        {
+            throw new ArgumentException(
+                "El identificador del usuario no es válido.");
+        }
 
         return await _identityService.ObtenerUsuarioActivoAsync(
             query.UsuarioId,

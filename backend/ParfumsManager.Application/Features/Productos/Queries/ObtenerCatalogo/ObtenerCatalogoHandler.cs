@@ -62,11 +62,11 @@ public sealed class ObtenerCatalogoHandler
         }
 
         return await _productos.ObtenerCatalogoAsync(
-            query.PerfumeriaId,
-            query.Busqueda,
-            query.Tipo,
-            query.FamiliaOlfativa,
-            query.IncluirInactivos,
-            cancellationToken);
+            perfumeriaId: query.PerfumeriaId,
+            busqueda: query.Busqueda,
+            tipo: query.Tipo,
+            familiaOlfativa: query.FamiliaOlfativa,
+            incluirInactivos: query.IncluirInactivos,
+            cancellationToken: cancellationToken);
     }
 }

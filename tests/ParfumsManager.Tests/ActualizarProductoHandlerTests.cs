@@ -1,4 +1,4 @@
-
+﻿
 using ParfumsManager.Application.Abstractions.Persistence;
 using ParfumsManager.Application.Abstractions.Persistence.Productos;
 using ParfumsManager.Application.Features.Productos.Commands.ActualizarProducto;
@@ -33,7 +33,7 @@ public class ActualizarProductoHandlerTests
             "Sauvage Elixir",
             TipoPerfume.Designer,
             "Parfum",
-            "Nueva descripción",
+            "Nueva descripciÃ³n",
             "Amaderada",
             new[]
             {
@@ -79,7 +79,7 @@ public class ActualizarProductoHandlerTests
         Assert.Equal("Sauvage Elixir", producto.Nombre);
         Assert.Equal(TipoPerfume.Designer, producto.Tipo);
         Assert.Equal("Parfum", producto.Concentracion);
-        Assert.Equal("Nueva descripción", producto.Descripcion);
+        Assert.Equal("Nueva descripciÃ³n", producto.Descripcion);
         Assert.Equal("Amaderada", producto.FamiliaOlfativa);
 
         Assert.Single(producto.NotasOlfativas);
@@ -182,6 +182,14 @@ public class ActualizarProductoHandlerTests
         public bool PuedeGestionar { get; set; }
 
         public bool NombreExiste { get; set; }
+        public Task<bool> UsuarioPuedePrepararDecantsAsync(
+            Guid perfumeriaId,
+            Guid usuarioId,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(false);
+        }
+
 
         public Task<bool> UsuarioPuedeConsultarCatalogoAsync(
             Guid perfumeriaId,
@@ -260,3 +268,4 @@ public class ActualizarProductoHandlerTests
         }
     }
 }
+

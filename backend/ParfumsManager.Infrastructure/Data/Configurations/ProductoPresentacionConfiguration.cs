@@ -13,18 +13,19 @@ public class ProductoPresentacionConfiguration
         builder.ToTable("productos_presentaciones", table =>
         {
             table.HasCheckConstraint(
-                "ck_productos_presentaciones_volumen_positivo",
-                "\"volumen_ml\" > 0");
+                "ck_productos_presentaciones_volumen",
+                "volumen_ml > 0");
 
             table.HasCheckConstraint(
-                "ck_productos_presentaciones_precio_no_negativo",
-                "\"precio_venta\" >= 0");
+                "ck_productos_presentaciones_precio",
+                "precio_venta >= 0");
         });
 
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Id)
-            .HasColumnName("id");
+            .HasColumnName("id")
+            .ValueGeneratedNever();
 
         builder.Property(x => x.ProductoId)
             .HasColumnName("producto_id")
@@ -62,17 +63,25 @@ public class ProductoPresentacionConfiguration
             .HasForeignKey(x => x.ProductoId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => new
-            {
-                x.ProductoId,
-                x.Tipo,
-                x.VolumenMl
-            })
-            .IsUnique()
-            .HasDatabaseName("ux_productos_presentaciones_producto_tipo_volumen")
-            .HasFilter("\"activa\" = TRUE");
+        builder.HasOne(x => x.Inventario)
+            .WithOne(x => x.Presentacion)
+            .HasForeignKey<InventarioProducto>(x => x.PresentacionId)
+            .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.ProductoId)
-            .HasDatabaseName("ix_productos_presentaciones_producto");
+        builder.HasOne(x => x.InventarioDecant)
+            .WithOne(x => x.Presentacion)
+            .HasForeignKey<InventarioDecant>(x => x.PresentacionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => new
+        {
+            x.ProductoId,
+            x.Tipo,
+            x.VolumenMl
+        })
+        .IsUnique()
+        .HasFilter("activa = TRUE");
+
+        builder.HasIndex(x => x.ProductoId);
     }
 }

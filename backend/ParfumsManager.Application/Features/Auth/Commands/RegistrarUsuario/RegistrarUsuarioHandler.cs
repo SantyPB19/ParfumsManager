@@ -1,5 +1,5 @@
-
 using ParfumsManager.Application.Abstractions.Authentication;
+using ParfumsManager.Application.Features.Auth;
 
 namespace ParfumsManager.Application.Features.Auth.Commands.RegistrarUsuario;
 
@@ -25,16 +25,26 @@ public sealed class RegistrarUsuarioHandler
         if (string.IsNullOrWhiteSpace(command.NombreCompleto))
             throw new ArgumentException("El nombre es obligatorio.");
 
-        if (command.NombreCompleto.Trim().Length > 160)
-            throw new ArgumentException("El nombre no puede superar 160 caracteres.");
+        var nombre = command.NombreCompleto.Trim();
+
+        if (nombre.Length < 2 || nombre.Length > 160)
+        {
+            throw new ArgumentException(
+                "El nombre debe tener entre 2 y 160 caracteres.");
+        }
 
         if (string.IsNullOrWhiteSpace(command.Correo))
-            throw new ArgumentException("El correo electrónico es obligatorio.");
+        {
+            throw new ArgumentException(
+                "El correo electrónico es obligatorio.");
+        }
 
         if (string.IsNullOrWhiteSpace(command.Password))
-            throw new ArgumentException("La contraseña es obligatoria.");
+        {
+            throw new ArgumentException(
+                "La contraseña es obligatoria.");
+        }
 
-        var nombre = command.NombreCompleto.Trim();
         var correo = command.Correo.Trim().ToLowerInvariant();
 
         var resultado = await _identityService.RegistrarAsync(

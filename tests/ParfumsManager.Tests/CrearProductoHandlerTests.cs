@@ -1,4 +1,4 @@
-
+﻿
 using ParfumsManager.Application.Abstractions.Persistence;
 using ParfumsManager.Application.Abstractions.Persistence.Productos;
 using ParfumsManager.Application.Features.Productos.Commands.CrearProducto;
@@ -216,6 +216,14 @@ public class CrearProductoHandlerTests
         public bool PuedeGestionar { get; set; }
 
         public bool NombreExiste { get; set; }
+        public Task<bool> UsuarioPuedePrepararDecantsAsync(
+            Guid perfumeriaId,
+            Guid usuarioId,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(false);
+        }
+
 
         public Task<bool> UsuarioPuedeConsultarCatalogoAsync(
             Guid perfumeriaId,
@@ -287,3 +295,4 @@ public class CrearProductoHandlerTests
         }
     }
 }
+

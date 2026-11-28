@@ -1,4 +1,3 @@
-
 using ParfumsManager.Application.Abstractions.Persistence.Productos;
 using ParfumsManager.Domain.Entities;
 using ParfumsManager.Domain.Enums;
@@ -13,6 +12,11 @@ public interface IProductoRepository
         CancellationToken cancellationToken = default);
 
     Task<bool> UsuarioPuedeGestionarCatalogoAsync(
+        Guid perfumeriaId,
+        Guid usuarioId,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> UsuarioPuedePrepararDecantsAsync(
         Guid perfumeriaId,
         Guid usuarioId,
         CancellationToken cancellationToken = default);

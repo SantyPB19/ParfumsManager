@@ -61,15 +61,35 @@ public class ProductoConfiguration : IEntityTypeConfiguration<Producto>
         builder.Property(x => x.FechaActualizacion)
             .HasColumnName("fecha_actualizacion");
 
+        // Columnas calculadas para normalizar marca y nombre.
+        builder.Property<string>("MarcaNormalizada")
+            .HasColumnName("marca_normalizada")
+            .HasComputedColumnSql("lower(trim(marca))", stored: true);
+
+        builder.Property<string>("NombreNormalizado")
+            .HasColumnName("nombre_normalizado")
+            .HasComputedColumnSql("lower(trim(nombre))", stored: true);
+
         builder.HasOne(x => x.Perfumeria)
             .WithMany(x => x.Productos)
             .HasForeignKey(x => x.PerfumeriaId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Índice para búsquedas por nombre.
         builder.HasIndex(x => new { x.PerfumeriaId, x.Nombre })
             .HasDatabaseName("ix_productos_perfumeria_nombre");
 
+        // Índice para filtrar catálogo por tipo y estado.
         builder.HasIndex(x => new { x.PerfumeriaId, x.Tipo, x.Activo })
             .HasDatabaseName("ix_productos_perfumeria_tipo_activo");
+
+        // Índice único: una marca y nombre normalizados
+        // no pueden repetirse dentro de una misma perfumería.
+        builder.HasIndex(
+                "PerfumeriaId",
+                "MarcaNormalizada",
+                "NombreNormalizado")
+            .IsUnique()
+            .HasDatabaseName("ux_productos_perfumeria_marca_nombre_normalizado");
     }
 }

@@ -23,10 +23,16 @@ public sealed class IniciarSesionHandler
         ArgumentNullException.ThrowIfNull(command);
 
         if (string.IsNullOrWhiteSpace(command.Correo))
-            throw new ArgumentException("El correo electrónico es obligatorio.");
+        {
+            throw new ArgumentException(
+                "El correo electrónico es obligatorio.");
+        }
 
         if (string.IsNullOrWhiteSpace(command.Password))
-            throw new ArgumentException("La contraseña es obligatoria.");
+        {
+            throw new ArgumentException(
+                "La contraseña es obligatoria.");
+        }
 
         var correo = command.Correo.Trim().ToLowerInvariant();
 
@@ -48,6 +54,6 @@ public sealed class IniciarSesionHandler
             usuario.NombreCompleto,
             usuario.Correo,
             token,
-            DateTimeOffset.UtcNow.AddMinutes(30));
+            DateTimeOffset.UtcNow.AddMinutes(60));
     }
 }

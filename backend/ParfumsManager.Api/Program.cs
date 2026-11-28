@@ -1,10 +1,9 @@
 
-using System.Security.Claims;
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using ParfumsManager.Api.Middleware;
 using ParfumsManager.Application;
 using ParfumsManager.Infrastructure;
 using ParfumsManager.Infrastructure.Data;
@@ -12,18 +11,27 @@ using ParfumsManager.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-builder.Services.AddDataProtection();
-builder.Services.AddOpenApi();
-builder.Services.AddAuthorization();
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("No se encontró la cadena de conexión.");
 
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "No se encontró la cadena de conexión DefaultConnection. Configure User Secrets para el proyecto API."
-    );
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(connectionString);
 
-// Configuración JWT desde User Secrets o variables de entorno.
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+    })
+    .AddRoles<IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("No se encontró Jwt:Key.");
 
@@ -33,42 +41,22 @@ var jwtIssuer = builder.Configuration["Jwt:Issuer"]
 var jwtAudience = builder.Configuration["Jwt:Audience"]
     ?? throw new InvalidOperationException("No se encontró Jwt:Audience.");
 
-byte[] jwtKeyBytes;
+var keyBytes = Convert.FromBase64String(jwtKey);
 
-try
-{
-    jwtKeyBytes = Convert.FromBase64String(jwtKey);
-}
-catch (FormatException)
-{
-    throw new InvalidOperationException("Jwt:Key no contiene una clave Base64 válida.");
-}
-
-if (jwtKeyBytes.Length < 32)
+if (keyBytes.Length < 32)
 {
     throw new InvalidOperationException(
-        "Jwt:Key debe contener al menos 32 bytes de información criptográfica."
-    );
+        "La clave JWT debe tener al menos 32 bytes.");
 }
-
-if (string.IsNullOrWhiteSpace(jwtIssuer) ||
-    string.IsNullOrWhiteSpace(jwtAudience))
-{
-    throw new InvalidOperationException(
-        "Jwt:Issuer y Jwt:Audience no pueden estar vacíos."
-    );
-}
-
-var signingKey = new SymmetricSecurityKey(jwtKeyBytes);
 
 builder.Services
     .AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme =
-            JwtBearerDefaults.AuthenticationScheme;
+            Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
 
         options.DefaultChallengeScheme =
-            JwtBearerDefaults.AuthenticationScheme;
+            Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
     })
     .AddJwtBearer(options =>
     {
@@ -81,48 +69,51 @@ builder.Services
             ValidAudience = jwtAudience,
 
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = signingKey,
+            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
 
             ValidateLifetime = true,
-            RequireExpirationTime = true,
-            RequireSignedTokens = true,
-
-            ValidAlgorithms = new[]
-            {
-                SecurityAlgorithms.HmacSha256
-            },
-
-            ClockSkew = TimeSpan.FromSeconds(30),
-
-            NameClaimType = ClaimTypes.Name,
-            RoleClaimType = ClaimTypes.Role
+            ClockSkew = TimeSpan.Zero
         };
     });
 
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddAuthorization();
+builder.Services.AddControllers();
 
-// Identidad global. Los roles de negocio pertenecen a cada membresía.
-builder.Services
-    .AddIdentityCore<ApplicationUser>(options =>
+builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
     {
-        options.User.RequireUniqueEmail = true;
+        Title = "ParfumsManager.Api",
+        Version = "1.0"
+    });
 
-        options.Password.RequiredLength = 8;
-        options.Password.RequireDigit = true;
-        options.Password.RequireUppercase = false;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireNonAlphanumeric = false;
-    })
-    .AddRoles<IdentityRole<Guid>>()
-    .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders();
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Autenticación mediante token JWT."
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
 
 var app = builder.Build();
 
+app.UseMiddleware<ManejoExcepcionesMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseAuthentication();
@@ -130,14 +121,14 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Endpoint de comprobación de conexión con PostgreSQL.
-app.MapGet("/api/health/database", async (AppDbContext db) =>
+app.MapGet("/api/health/database", async (
+    AppDbContext dbContext) =>
 {
-    var connected = await db.Database.CanConnectAsync();
+    var conectado = await dbContext.Database.CanConnectAsync();
 
-    return connected
-        ? Results.Ok(new { status = "Connected", database = "PostgreSQL" })
-        : Results.Problem("No fue posible conectar con PostgreSQL.");
+    return conectado
+        ? Results.Ok(new { estado = "Conectado" })
+        : Results.Problem("No se pudo conectar a la base de datos.");
 });
 
 app.Run();

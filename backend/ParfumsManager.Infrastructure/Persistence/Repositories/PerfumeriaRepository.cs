@@ -162,9 +162,8 @@ public sealed class PerfumeriaRepository : IPerfumeriaRepository
         if (perfumeriaId == Guid.Empty || usuarioId == Guid.Empty)
             return Task.FromResult<PerfumeriaUsuario?>(null);
 
-        // Se obtiene la entidad rastreada para modificarla
-        // dentro de la transacción correspondiente.
         return _context.PerfumeriasUsuarios
+            .Include(m => m.Perfumeria)
             .FirstOrDefaultAsync(
                 m => m.PerfumeriaId == perfumeriaId &&
                      m.UsuarioId == usuarioId,

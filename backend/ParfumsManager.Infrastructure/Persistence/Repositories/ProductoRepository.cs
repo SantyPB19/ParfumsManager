@@ -62,6 +62,29 @@ public sealed class ProductoRepository : IProductoRepository
                 cancellationToken);
     }
 
+    public Task<bool> UsuarioPuedePrepararDecantsAsync(
+        Guid perfumeriaId,
+        Guid usuarioId,
+        CancellationToken cancellationToken = default)
+    {
+        if (perfumeriaId == Guid.Empty || usuarioId == Guid.Empty)
+            return Task.FromResult(false);
+
+        return _context.PerfumeriasUsuarios
+            .AsNoTracking()
+            .AnyAsync(m =>
+                m.PerfumeriaId == perfumeriaId &&
+                m.UsuarioId == usuarioId &&
+                m.Estado == EstadoMembresia.Activa &&
+                m.Perfumeria.Activa &&
+                (
+                    m.Rol == RolPerfumeria.Propietario ||
+                    m.Rol == RolPerfumeria.Administrador ||
+                    m.Rol == RolPerfumeria.Vendedor
+                ),
+                cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ProductoCatalogoDto>> ObtenerCatalogoAsync(
         Guid perfumeriaId,
         string? busqueda = null,

@@ -1,4 +1,3 @@
-
 using ParfumsManager.Domain.Enums;
 
 namespace ParfumsManager.Domain.Entities;
@@ -7,7 +6,6 @@ public class ProductoPresentacion
 {
     private ProductoPresentacion()
     {
-        // Constructor requerido por Entity Framework Core.
     }
 
     internal ProductoPresentacion(
@@ -25,6 +23,12 @@ public class ProductoPresentacion
         PrecioVenta = precioVenta;
         Activa = true;
         FechaCreacion = DateTimeOffset.UtcNow;
+
+        if (tipo == TipoPresentacion.FrascoCompleto)
+            Inventario = new InventarioProducto(Id);
+
+        if (tipo == TipoPresentacion.Decant)
+            InventarioDecant = new InventarioDecant(Id);
     }
 
     public Guid Id { get; private set; }
@@ -44,6 +48,10 @@ public class ProductoPresentacion
     public DateTimeOffset? FechaActualizacion { get; private set; }
 
     public Producto Producto { get; private set; } = null!;
+
+    public InventarioProducto? Inventario { get; private set; }
+
+    public InventarioDecant? InventarioDecant { get; private set; }
 
     public void ActualizarPrecio(decimal precioVenta)
     {

@@ -1,4 +1,4 @@
-
+﻿
 using ParfumsManager.Application.Abstractions.Persistence;
 using ParfumsManager.Application.Abstractions.Persistence.Productos;
 using ParfumsManager.Application.Features.Productos.Queries.ObtenerCatalogo;
@@ -182,6 +182,14 @@ public class ObtenerCatalogoHandlerTests
         public string? UltimaFamiliaOlfativa { get; private set; }
 
         public bool UltimoIncluirInactivos { get; private set; }
+        public Task<bool> UsuarioPuedePrepararDecantsAsync(
+            Guid perfumeriaId,
+            Guid usuarioId,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(false);
+        }
+
 
         public Task<bool> UsuarioPuedeConsultarCatalogoAsync(
             Guid perfumeriaId,
@@ -246,3 +254,4 @@ public class ObtenerCatalogoHandlerTests
         }
     }
 }
+
